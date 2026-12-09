@@ -41,7 +41,7 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 10px 12px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -50,10 +50,10 @@
     }
 
     .pill {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 2px solid #fbbf24;
       color: #fff;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
       font-weight: 800;
       font-size: 13px;
@@ -70,12 +70,12 @@
 
     .target-wrap {
       position: absolute;
-      top: 52px;
+      top: 46px;
       left: 12px;
       right: 12px;
-      background: rgba(15, 23, 42, 0.8);
-      border-radius: 12px;
-      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 10px;
+      padding: 5px 10px;
       z-index: 20;
       color: #fff;
       font-size: 11px;
@@ -87,12 +87,12 @@
     .target-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .bar-bg {
       width: 100%;
-      height: 8px;
+      height: 7px;
       background: #334155;
       border-radius: 99px;
       overflow: hidden;
@@ -112,93 +112,32 @@
       cursor: pointer;
     }
 
-    #bubbles-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    .cust-bubble {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      background: #ffffff;
-      border: 3px solid #0284c7;
-      border-radius: 14px;
-      padding: 6px 8px;
-      min-width: 96px;
-      text-align: center;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.28);
-      pointer-events: auto;
-      cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s;
-      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      from { transform: translate(-50%, -80%) scale(0.5); opacity: 0; }
-      to { transform: translate(-50%, -100%) scale(1); opacity: 1; }
-    }
-
-    .cust-bubble.selected {
-      border-color: #f97316;
-      background: #fff7ed;
-      transform: translate(-50%, -108%) scale(1.08);
-      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.35), 0 10px 20px rgba(0,0,0,0.3);
-      z-index: 18;
-    }
-
-    .cust-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 9px 8px 0;
-      border-style: solid;
-      border-color: #0284c7 transparent transparent;
-    }
-
-    .cust-bubble.selected::after {
-      border-color: #f97316 transparent transparent;
-    }
-
-    .b-role {
-      font-size: 9px;
-      font-weight: 800;
-      color: #64748b;
-      text-transform: uppercase;
-    }
-
-    .b-item {
-      font-size: 12px;
-      font-weight: 900;
-      color: #0f172a;
-      margin: 2px 0;
-      white-space: nowrap;
-    }
-
-    .b-patience {
-      width: 100%;
-      height: 5px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 3px;
-    }
-
-    .b-patience-fill {
-      height: 100%;
-      background: #22c55e;
-      width: 100%;
-    }
-
+    /* BOTTOM PANEL */
     .bottom-panel {
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border-top: 4px solid #f59e0b;
-      padding: 10px 10px 14px;
+      padding: 8px 10px 12px;
       z-index: 25;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.45);
+    }
+
+    /* BANNER PESANAN AKTIF */
+    .active-order-bar {
+      background: #fef08a;
+      border: 2px solid #eab308;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .active-order-bar span {
+      color: #b91c1c;
+      font-weight: 900;
     }
 
     .toa-bar {
@@ -408,7 +347,7 @@
   <div class="target-wrap">
     <div class="target-row">
       <span id="hud-combo">🔥 Siap Melayani!</span>
-      <span id="hud-target">Target Naik Level: Rp 50rb</span>
+      <span id="hud-target">Target Lv.2: Rp 0/Rp 50rb</span>
     </div>
     <div class="bar-bg">
       <div id="target-fill"></div>
@@ -416,9 +355,13 @@
   </div>
 
   <canvas id="scene"></canvas>
-  <div id="bubbles-layer"></div>
 
   <div class="bottom-panel">
+    <!-- Banner Pesanan Pelanggan Aktif -->
+    <div class="active-order-bar" id="active-order-bar">
+      ⏳ Menunggu pelanggan datang ke konter...
+    </div>
+
     <div class="toa-bar">
       <button type="button" class="btn-toa" id="btn-toa">
         📢 PROMO TOA KONTER! (+Rp 500)
@@ -462,7 +405,7 @@
       <p>JURAGAN KONTER & AGEN DIGITAL</p>
     </div>
     <p style="font-size:13px; color:#cbd5e1; max-width:310px; line-height:1.5; margin-bottom:20px;">
-      Ketuk tombol <b>PROMO TOA</b> untuk memanggil anak sekolah, ibu-ibu, & warga sekitar ke konter. Klik pelanggan lalu pilih layanan yang diminta!
+      Ketuk tombol <b>PROMO TOA</b> untuk memanggil anak sekolah, ibu-ibu, & warga sekitar ke konter. Lihat balon pesanan di atas kepala mereka lalu pilih layanan yang sesuai!
     </p>
     <button type="button" class="btn-play" id="btn-start">BUKA KONTER 🚀</button>
   </div>
@@ -510,9 +453,7 @@
 <script>
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
-  const bubblesLayer = document.getElementById('bubbles-layer');
 
-  // Aman dari blokir AudioContext browser
   let audioCtx = null;
   function ensureAudio() {
     try {
@@ -569,12 +510,12 @@
   resizeCanvas();
 
   const SERVICES = [
-    { id: 'pulsa', label: '📱 Pulsa/Kuota', pay: 5000 },
-    { id: 'token', label: '⚡ Token PLN', pay: 6000 },
-    { id: 'transfer', label: '💸 Transfer/Tarik', pay: 8000 },
-    { id: 'paket', label: '📦 Kirim Paket', pay: 7000 },
-    { id: 'ewallet', label: '💳 Top Up Saldo', pay: 5000 },
-    { id: 'snack', label: '🥤 Jajan & Rokok', pay: 4000 }
+    { id: 'pulsa', icon: '📱', short: 'Pulsa/Kuota', full: 'Pulsa & Kuota', pay: 5000 },
+    { id: 'token', icon: '⚡', short: 'Token PLN', full: 'Token Listrik PLN', pay: 6000 },
+    { id: 'transfer', icon: '💸', short: 'Transfer', full: 'Transfer / Tarik Tunai', pay: 8000 },
+    { id: 'paket', icon: '📦', short: 'Kirim Paket', full: 'Kirim Paket', pay: 7000 },
+    { id: 'ewallet', icon: '💳', short: 'Top Up', full: 'Top Up Saldo E-Wallet', pay: 5000 },
+    { id: 'snack', icon: '🥤', short: 'Jajan/Rokok', full: 'Jajan & Rokok', pay: 4000 }
   ];
 
   const CHAR_TYPES = [
@@ -606,9 +547,9 @@
   let particles = [];
   let floatingTexts = [];
   let clouds = [
-    { x: 50, y: 85, s: 0.9 },
-    { x: 240, y: 110, s: 1.1 },
-    { x: 360, y: 75, s: 0.75 }
+    { x: 50, y: 95, s: 0.9 },
+    { x: 240, y: 115, s: 1.1 },
+    { x: 360, y: 88, s: 0.75 }
   ];
   let toaWave = 0;
   let spawnTimer = 0;
@@ -629,6 +570,22 @@
     document.getElementById('hud-combo').textContent = combo > 1 ? `🔥 Combo x${combo}!` : '📢 Klik Toa biar makin ramai!';
     const pct = Math.min(100, (levelProgress / levelTarget) * 100);
     document.getElementById('target-fill').style.width = pct + '%';
+    updateOrderBanner();
+  }
+
+  function updateOrderBanner() {
+    const bar = document.getElementById('active-order-bar');
+    if (selectedSlot !== null && slots[selectedSlot] && slots[selectedSlot].state === 'waiting') {
+      const c = slots[selectedSlot];
+      bar.innerHTML = `👉 <b>${c.type.role}</b> pesan: <span>${c.service.icon} ${c.service.full}</span>`;
+    } else {
+      const anyWaiting = slots.find(c => c && c.state === 'waiting');
+      if (anyWaiting) {
+        bar.innerHTML = `👉 <b>${anyWaiting.type.role}</b> pesan: <span>${anyWaiting.service.icon} ${anyWaiting.service.full}</span>`;
+      } else {
+        bar.innerHTML = `⏳ Klik <b>PROMO TOA</b> untuk panggil pelanggan ke konter!`;
+      }
+    }
   }
 
   function startGame() {
@@ -689,7 +646,7 @@
 
     const fromLeft = Math.random() < 0.5;
     const targetX = getSlotX(slotIdx);
-    const maxPatience = (13 - Math.min(4, level * 0.4)) * (1 + (seatLevel - 1) * 0.25);
+    const maxPatience = (15 - Math.min(4, level * 0.4)) * (1 + (seatLevel - 1) * 0.25);
 
     slots[slotIdx] = {
       slotIdx,
@@ -718,7 +675,7 @@
     checkLevelUp();
     updateHUD();
 
-    addFloatingText(W / 2, H * 0.45, `+${fmtRp(bonus)} 📢`, '#fde047');
+    addFloatingText(W / 2, H * 0.44, `+${fmtRp(bonus)} 📢`, '#fde047');
     spawnCoins(W / 2, H * 0.48, 4);
     spawnTimer += 1.6 + toaLevel * 0.3;
   }
@@ -729,12 +686,14 @@
     const clickX = e.clientX - rect.left;
     const clickY = e.clientY - rect.top;
 
+    const custBaseY = H * 0.64 + 50 + 30;
     for (let i = 0; i < 3; i++) {
       const c = slots[i];
       if (c && c.state === 'waiting') {
-        if (Math.abs(clickX - c.x) < 42 && Math.abs(clickY - (H * 0.68 - 35)) < 55) {
+        if (Math.abs(clickX - c.x) < 52 && clickY > custBaseY - 175 && clickY < custBaseY + 15) {
           selectedSlot = i;
-          beep(500, 'sine', 0.06, 0.08);
+          beep(520, 'sine', 0.06, 0.08);
+          updateOrderBanner();
           return;
         }
       }
@@ -761,8 +720,8 @@
       levelProgress += earned;
 
       sfxCoin();
-      spawnCoins(c.x, H * 0.58, 8);
-      addFloatingText(c.x, H * 0.52, `+${fmtRp(earned)}`, '#4ade80');
+      spawnCoins(c.x, H * 0.56, 8);
+      addFloatingText(c.x, H * 0.50, `+${fmtRp(earned)}`, '#4ade80');
 
       c.state = 'leaving';
       c.happy = true;
@@ -777,7 +736,7 @@
       combo = 0;
       c.patience -= 3;
       sfxFail();
-      addFloatingText(c.x, H * 0.52, 'Salah Pesanan! ❌', '#f87171');
+      addFloatingText(c.x, H * 0.50, 'Salah Pesanan! ❌', '#f87171');
       updateHUD();
     }
   }
@@ -788,8 +747,8 @@
       level++;
       levelTarget = Math.round(levelTarget * 1.45);
       lives = Math.min(3, lives + 1);
-      addFloatingText(W / 2, H * 0.35, `🎉 NAIK LEVEL ${level}!`, '#38bdf8');
-      spawnCoins(W / 2, H * 0.35, 15);
+      addFloatingText(W / 2, H * 0.34, `🎉 NAIK LEVEL ${level}!`, '#38bdf8');
+      spawnCoins(W / 2, H * 0.34, 15);
     }
   }
 
@@ -863,7 +822,8 @@
   function drawScene(dt) {
     ctx.clearRect(0, 0, W, H);
 
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+    // 1. Langit & Awan
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.68);
     skyGrad.addColorStop(0, '#38bdf8');
     skyGrad.addColorStop(1, '#bae6fd');
     ctx.fillStyle = skyGrad;
@@ -876,10 +836,11 @@
       drawCloud(cl.x, cl.y, cl.s);
     });
 
+    // 2. Bangunan Konter HESA JAYA CELL
     const shopW = Math.min(340, W * 0.86);
     const shopX = (W - shopW) / 2;
-    const shopTop = H * 0.23;
-    const counterY = H * 0.60;
+    const shopTop = H * 0.25;
+    const counterY = H * 0.64;
 
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(shopX, shopTop, shopW, counterY - shopTop);
@@ -887,41 +848,44 @@
     ctx.lineWidth = 3;
     ctx.strokeRect(shopX, shopTop, shopW, counterY - shopTop);
 
+    // Rak Voucher
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(shopX + 16, shopTop + 56, shopW - 32, 70);
+    ctx.fillRect(shopX + 16, shopTop + 52, shopW - 32, 66);
     const cardColors = ['#ef4444', '#3b82f6', '#eab308', '#22c55e', '#a855f7'];
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 6; c++) {
         ctx.fillStyle = cardColors[(r + c) % cardColors.length];
-        ctx.fillRect(shopX + 26 + c * ((shopW - 56) / 6), shopTop + 64 + r * 30, 24, 20);
+        ctx.fillRect(shopX + 26 + c * ((shopW - 56) / 6), shopTop + 60 + r * 28, 24, 18);
       }
     }
 
     drawShopkeeper(W / 2, counterY - 12);
 
+    // Papan Nama HESA JAYA CELL
     ctx.fillStyle = '#0f4c81';
-    roundRect(ctx, shopX - 8, shopTop - 16, shopW + 16, 46, 10, true, false);
+    roundRect(ctx, shopX - 8, shopTop - 16, shopW + 16, 44, 10, true, false);
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 3;
-    roundRect(ctx, shopX - 8, shopTop - 16, shopW + 16, 46, 10, false, true);
+    roundRect(ctx, shopX - 8, shopTop - 16, shopW + 16, 44, 10, false, true);
 
     ctx.fillStyle = '#fde047';
     ctx.font = '900 18px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('HESA JAYA CELL', W / 2, shopTop + 8);
+    ctx.fillText('HESA JAYA CELL', W / 2, shopTop + 7);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 9px Segoe UI, sans-serif';
-    ctx.fillText('PULSA • KUOTA • TOKEN • TRANSFER • PAKET', W / 2, shopTop + 22);
+    ctx.fillText('PULSA • KUOTA • TOKEN • TRANSFER • PAKET', W / 2, shopTop + 21);
 
+    // Kanopi
     const stripes = 8;
     const stripeW = (shopW + 20) / stripes;
     for (let i = 0; i < stripes; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#0284c7' : '#f97316';
       ctx.beginPath();
-      ctx.moveTo(shopX - 10 + i * stripeW, shopTop + 30);
-      ctx.lineTo(shopX - 10 + (i + 1) * stripeW, shopTop + 30);
-      ctx.lineTo(shopX - 14 + (i + 1) * stripeW, shopTop + 48);
-      ctx.lineTo(shopX - 14 + i * stripeW, shopTop + 48);
+      ctx.moveTo(shopX - 10 + i * stripeW, shopTop + 28);
+      ctx.lineTo(shopX - 10 + (i + 1) * stripeW, shopTop + 28);
+      ctx.lineTo(shopX - 14 + (i + 1) * stripeW, shopTop + 45);
+      ctx.lineTo(shopX - 14 + i * stripeW, shopTop + 45);
       ctx.closePath();
       ctx.fill();
     }
@@ -935,34 +899,41 @@
       toaWave -= dt * 1.8;
     }
 
+    // Etalase Kaca Meja
     ctx.fillStyle = '#0369a1';
-    ctx.fillRect(shopX - 6, counterY, shopW + 12, 54);
+    ctx.fillRect(shopX - 6, counterY, shopW + 12, 50);
     ctx.fillStyle = '#bae6fd';
-    ctx.fillRect(shopX + 6, counterY + 8, shopW - 12, 34);
+    ctx.fillRect(shopX + 6, counterY + 8, shopW - 12, 32);
     for (let i = 0; i < 4; i++) {
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(shopX + 22 + i * ((shopW - 50) / 4), counterY + 14, 16, 22);
+      ctx.fillRect(shopX + 22 + i * ((shopW - 50) / 4), counterY + 13, 16, 20);
       ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(shopX + 24 + i * ((shopW - 50) / 4), counterY + 16, 12, 16);
+      ctx.fillRect(shopX + 24 + i * ((shopW - 50) / 4), counterY + 15, 12, 14);
     }
 
-    const roadY = counterY + 54;
+    // 3. Trotoar & Jalan
+    const roadY = counterY + 50;
     ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(0, roadY, W, 38);
+    ctx.fillRect(0, roadY, W, 36);
     ctx.fillStyle = '#334155';
-    ctx.fillRect(0, roadY + 38, W, H - (roadY + 38));
+    ctx.fillRect(0, roadY + 36, W, H - (roadY + 36));
 
     ctx.fillStyle = '#f8fafc';
     for (let x = 15; x < W; x += 65) {
-      ctx.fillRect(x, roadY + 62, 36, 5);
+      ctx.fillRect(x, roadY + 58, 36, 5);
     }
 
-    const custBaseY = roadY + 32;
-    slots.forEach((c) => {
+    // 4. Karakter & Balon Pesanannya langsung di Canvas
+    const custBaseY = roadY + 30;
+    slots.forEach((c, idx) => {
       if (!c) return;
-      drawCharacter(c.x, custBaseY, c);
+      drawCharacter(c.x, custBaseY, c, selectedSlot === idx);
+      if (c.state === 'waiting') {
+        drawOrderBubble(c.x, custBaseY - 94, c, selectedSlot === idx);
+      }
     });
 
+    // 5. Partikel Koin
     particles.forEach(p => {
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
@@ -977,6 +948,7 @@
       ctx.fillText('$', p.x, p.y + 3);
     });
 
+    // 6. Floating Text
     floatingTexts.forEach(ft => {
       ctx.globalAlpha = Math.max(0, ft.life);
       ctx.font = '900 15px Segoe UI, sans-serif';
@@ -988,6 +960,70 @@
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.globalAlpha = 1;
     });
+  }
+
+  function drawOrderBubble(x, y, c, isSelected) {
+    const bw = 96;
+    const bh = 62;
+    // Pastikan balon tidak terpotong pinggir layar
+    const bx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, x));
+    const by = y - bh;
+
+    ctx.save();
+
+    // Bayangan balon
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+    roundRect(ctx, bx - bw / 2 + 2, by + 3, bw, bh, 12, true, false);
+
+    // Kotak balon
+    ctx.fillStyle = isSelected ? '#fff7ed' : '#ffffff';
+    roundRect(ctx, bx - bw / 2, by, bw, bh, 12, true, false);
+
+    ctx.strokeStyle = isSelected ? '#f97316' : '#0284c7';
+    ctx.lineWidth = isSelected ? 3.5 : 2.5;
+    roundRect(ctx, bx - bw / 2, by, bw, bh, 12, false, true);
+
+    // Ekor panah balon ke arah kepala karakter
+    ctx.fillStyle = isSelected ? '#f97316' : '#0284c7';
+    ctx.beginPath();
+    ctx.moveTo(x - 7, by + bh);
+    ctx.lineTo(x + 7, by + bh);
+    ctx.lineTo(x, by + bh + 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // Label kecil "DILAYANI" jika dipilih
+    if (isSelected) {
+      ctx.fillStyle = '#f97316';
+      roundRect(ctx, bx - 30, by - 10, 60, 14, 6, true, false);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 8px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('▶ DILAYANI', bx, by);
+    }
+
+    // Ikon Besar Layanan
+    ctx.font = '24px Segoe UI Emoji, Apple Color Emoji, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(c.service.icon, bx, by + 27);
+
+    // Nama Layanan
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 11px Segoe UI, sans-serif';
+    ctx.fillText(c.service.short, bx, by + 44);
+
+    // Bar Kesabaran
+    const pct = Math.max(0, c.patience / c.maxPatience);
+    const barW = bw - 16;
+    ctx.fillStyle = '#e2e8f0';
+    roundRect(ctx, bx - barW / 2, by + 50, barW, 6, 3, true, false);
+
+    ctx.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+    if (pct > 0) {
+      roundRect(ctx, bx - barW / 2, by + 50, barW * pct, 6, 3, true, false);
+    }
+
+    ctx.restore();
   }
 
   function drawCloud(x, y, s) {
@@ -1017,13 +1053,22 @@
     ctx.stroke();
   }
 
-  function drawCharacter(x, y, c) {
+  function drawCharacter(x, y, c, isSelected) {
     const bob = c.state !== 'waiting' ? Math.abs(Math.sin(c.walkPhase)) * 6 : Math.sin(performance.now() * 0.005) * 2;
     const legSwing = c.state !== 'waiting' ? Math.sin(c.walkPhase) * 7 : 0;
     const t = c.type;
 
     ctx.save();
     ctx.translate(x, y - bob);
+
+    // Lingkaran sorotan di kaki pelanggan yang dipilih
+    if (isSelected && c.state === 'waiting') {
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, bob, 25, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
@@ -1111,39 +1156,6 @@
     if (stroke) ctx.stroke();
   }
 
-  function renderBubbles() {
-    bubblesLayer.innerHTML = '';
-    const bubbleY = H * 0.60 + 54 + 32 - 96;
-
-    slots.forEach((c, idx) => {
-      if (!c || c.state !== 'waiting') return;
-
-      const div = document.createElement('div');
-      div.className = 'cust-bubble' + (selectedSlot === idx ? ' selected' : '');
-      div.style.left = c.x + 'px';
-      div.style.top = bubbleY + 'px';
-
-      const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
-      const col = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444';
-
-      div.innerHTML = `
-        <div class="b-role">${c.type.role}</div>
-        <div class="b-item">${c.service.label}</div>
-        <div class="b-patience">
-          <div class="b-patience-fill" style="width:${pct}%; background:${col};"></div>
-        </div>
-      `;
-
-      div.onclick = (e) => {
-        e.stopPropagation();
-        selectedSlot = idx;
-        beep(500, 'sine', 0.06, 0.08);
-      };
-
-      bubblesLayer.appendChild(div);
-    });
-  }
-
   function loop(now) {
     if (!running || paused) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -1155,6 +1167,8 @@
       spawnTimer = 0;
       spawnCustomer();
     }
+
+    let bannerNeedsRefresh = false;
 
     for (let i = 0; i < 3; i++) {
       const c = slots[i];
@@ -1168,12 +1182,13 @@
           c.x = c.targetX;
           c.state = 'waiting';
           if (selectedSlot === null) selectedSlot = i;
+          bannerNeedsRefresh = true;
         }
       } else if (c.state === 'waiting') {
         c.patience -= dt;
         if (c.patience <= 0) {
           sfxFail();
-          addFloatingText(c.x, H * 0.52, 'Kelamaan! 😡', '#ef4444');
+          addFloatingText(c.x, H * 0.50, 'Kelamaan! 😡', '#ef4444');
           c.state = 'leaving';
           c.happy = false;
           c.targetX = c.x < W / 2 ? -50 : W + 50;
@@ -1197,9 +1212,12 @@
         c.walkPhase += dt * 14;
         if (c.x < -60 || c.x > W + 60) {
           slots[i] = null;
+          bannerNeedsRefresh = true;
         }
       }
     }
+
+    if (bannerNeedsRefresh) updateOrderBanner();
 
     particles.forEach(p => {
       p.x += p.vx * dt;
@@ -1216,12 +1234,9 @@
     floatingTexts = floatingTexts.filter(ft => ft.life > 0);
 
     drawScene(dt);
-    renderBubbles();
-
     rafId = requestAnimationFrame(loop);
   }
 
-  // Pasang event listener secara eksplisit
   document.getElementById('btn-start').addEventListener('click', startGame);
   document.getElementById('btn-restart').addEventListener('click', startGame);
   document.getElementById('btn-toa').addEventListener('click', blastPromo);
@@ -1238,7 +1253,6 @@
     });
   });
 
-  // Gambar latar awal sebelum klik mulai
   drawScene(0);
 </script>
 </body>
