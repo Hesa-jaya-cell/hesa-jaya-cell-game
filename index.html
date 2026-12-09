@@ -112,7 +112,6 @@
       cursor: pointer;
     }
 
-    /* BOTTOM PANEL */
     .bottom-panel {
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border-top: 4px solid #f59e0b;
@@ -121,7 +120,6 @@
       box-shadow: 0 -8px 25px rgba(0,0,0,0.45);
     }
 
-    /* BANNER PESANAN AKTIF */
     .active-order-bar {
       background: #fef08a;
       border: 2px solid #eab308;
@@ -357,7 +355,6 @@
   <canvas id="scene"></canvas>
 
   <div class="bottom-panel">
-    <!-- Banner Pesanan Pelanggan Aktif -->
     <div class="active-order-bar" id="active-order-bar">
       ⏳ Menunggu pelanggan datang ke konter...
     </div>
@@ -451,6 +448,7 @@
 </div>
 
 <script>
+  const MAX_SLOTS = 4;
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
 
@@ -542,7 +540,7 @@
   let costEdc = 35000;
   let costSeat = 30000;
 
-  let slots = [null, null, null];
+  let slots = Array(MAX_SLOTS).fill(null);
   let selectedSlot = null;
   let particles = [];
   let floatingTexts = [];
@@ -603,7 +601,7 @@
     costToa = 25000;
     costEdc = 35000;
     costSeat = 30000;
-    slots = [null, null, null];
+    slots = Array(MAX_SLOTS).fill(null);
     selectedSlot = null;
     particles = [];
     floatingTexts = [];
@@ -616,6 +614,7 @@
     document.getElementById('upgrade-modal').classList.add('hidden');
 
     spawnCustomer();
+    setTimeout(() => { if (running && !paused) spawnCustomer(); }, 650);
     updateHUD();
     beep(600, 'sine', 0.12, 0.1);
 
@@ -625,13 +624,15 @@
   }
 
   function getSlotX(idx) {
-    const spacing = W / 3;
-    return spacing * idx + spacing / 2;
+    const pad = 42;
+    const usable = Math.max(120, W - pad * 2);
+    if (MAX_SLOTS === 1) return W / 2;
+    return pad + (usable / (MAX_SLOTS - 1)) * idx;
   }
 
   function spawnCustomer() {
     const empty = slots.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
-    if (empty.length === 0) return;
+    if (empty.length === 0) return false;
 
     const slotIdx = empty[Math.floor(Math.random() * empty.length)];
     const type = CHAR_TYPES[Math.floor(Math.random() * CHAR_TYPES.length)];
@@ -646,7 +647,7 @@
 
     const fromLeft = Math.random() < 0.5;
     const targetX = getSlotX(slotIdx);
-    const maxPatience = (15 - Math.min(4, level * 0.4)) * (1 + (seatLevel - 1) * 0.25);
+    const maxPatience = (16 - Math.min(4, level * 0.35)) * (1 + (seatLevel - 1) * 0.25);
 
     slots[slotIdx] = {
       slotIdx,
@@ -662,6 +663,7 @@
     };
 
     if (selectedSlot === null) selectedSlot = slotIdx;
+    return true;
   }
 
   function blastPromo() {
@@ -677,7 +679,12 @@
 
     addFloatingText(W / 2, H * 0.44, `+${fmtRp(bonus)} 📢`, '#fde047');
     spawnCoins(W / 2, H * 0.48, 4);
-    spawnTimer += 1.6 + toaLevel * 0.3;
+
+    // Jika ada slot kosong, panggil pelanggan baru lebih cepat
+    const spawnedNow = spawnCustomer();
+    if (!spawnedNow) {
+      spawnTimer += 1.2 + toaLevel * 0.25;
+    }
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -687,10 +694,10 @@
     const clickY = e.clientY - rect.top;
 
     const custBaseY = H * 0.64 + 50 + 30;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < MAX_SLOTS; i++) {
       const c = slots[i];
       if (c && c.state === 'waiting') {
-        if (Math.abs(clickX - c.x) < 52 && clickY > custBaseY - 175 && clickY < custBaseY + 15) {
+        if (Math.abs(clickX - c.x) < 46 && clickY > custBaseY - 175 && clickY < custBaseY + 15) {
           selectedSlot = i;
           beep(520, 'sine', 0.06, 0.08);
           updateOrderBanner();
@@ -822,7 +829,6 @@
   function drawScene(dt) {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Langit & Awan
     const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.68);
     skyGrad.addColorStop(0, '#38bdf8');
     skyGrad.addColorStop(1, '#bae6fd');
@@ -836,7 +842,6 @@
       drawCloud(cl.x, cl.y, cl.s);
     });
 
-    // 2. Bangunan Konter HESA JAYA CELL
     const shopW = Math.min(340, W * 0.86);
     const shopX = (W - shopW) / 2;
     const shopTop = H * 0.25;
@@ -848,7 +853,6 @@
     ctx.lineWidth = 3;
     ctx.strokeRect(shopX, shopTop, shopW, counterY - shopTop);
 
-    // Rak Voucher
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(shopX + 16, shopTop + 52, shopW - 32, 66);
     const cardColors = ['#ef4444', '#3b82f6', '#eab308', '#22c55e', '#a855f7'];
@@ -861,7 +865,6 @@
 
     drawShopkeeper(W / 2, counterY - 12);
 
-    // Papan Nama HESA JAYA CELL
     ctx.fillStyle = '#0f4c81';
     roundRect(ctx, shopX - 8, shopTop - 16, shopW + 16, 44, 10, true, false);
     ctx.strokeStyle = '#fbbf24';
@@ -876,7 +879,6 @@
     ctx.font = '700 9px Segoe UI, sans-serif';
     ctx.fillText('PULSA • KUOTA • TOKEN • TRANSFER • PAKET', W / 2, shopTop + 21);
 
-    // Kanopi
     const stripes = 8;
     const stripeW = (shopW + 20) / stripes;
     for (let i = 0; i < stripes; i++) {
@@ -899,7 +901,6 @@
       toaWave -= dt * 1.8;
     }
 
-    // Etalase Kaca Meja
     ctx.fillStyle = '#0369a1';
     ctx.fillRect(shopX - 6, counterY, shopW + 12, 50);
     ctx.fillStyle = '#bae6fd';
@@ -911,7 +912,6 @@
       ctx.fillRect(shopX + 24 + i * ((shopW - 50) / 4), counterY + 15, 12, 14);
     }
 
-    // 3. Trotoar & Jalan
     const roadY = counterY + 50;
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(0, roadY, W, 36);
@@ -923,7 +923,6 @@
       ctx.fillRect(x, roadY + 58, 36, 5);
     }
 
-    // 4. Karakter & Balon Pesanannya langsung di Canvas
     const custBaseY = roadY + 30;
     slots.forEach((c, idx) => {
       if (!c) return;
@@ -933,7 +932,6 @@
       }
     });
 
-    // 5. Partikel Koin
     particles.forEach(p => {
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
@@ -948,7 +946,6 @@
       ctx.fillText('$', p.x, p.y + 3);
     });
 
-    // 6. Floating Text
     floatingTexts.forEach(ft => {
       ctx.globalAlpha = Math.max(0, ft.life);
       ctx.font = '900 15px Segoe UI, sans-serif';
@@ -963,19 +960,16 @@
   }
 
   function drawOrderBubble(x, y, c, isSelected) {
-    const bw = 96;
-    const bh = 62;
-    // Pastikan balon tidak terpotong pinggir layar
-    const bx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, x));
+    const bw = 86;
+    const bh = 60;
+    const bx = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, x));
     const by = y - bh;
 
     ctx.save();
 
-    // Bayangan balon
     ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     roundRect(ctx, bx - bw / 2 + 2, by + 3, bw, bh, 12, true, false);
 
-    // Kotak balon
     ctx.fillStyle = isSelected ? '#fff7ed' : '#ffffff';
     roundRect(ctx, bx - bw / 2, by, bw, bh, 12, true, false);
 
@@ -983,7 +977,6 @@
     ctx.lineWidth = isSelected ? 3.5 : 2.5;
     roundRect(ctx, bx - bw / 2, by, bw, bh, 12, false, true);
 
-    // Ekor panah balon ke arah kepala karakter
     ctx.fillStyle = isSelected ? '#f97316' : '#0284c7';
     ctx.beginPath();
     ctx.moveTo(x - 7, by + bh);
@@ -992,35 +985,31 @@
     ctx.closePath();
     ctx.fill();
 
-    // Label kecil "DILAYANI" jika dipilih
     if (isSelected) {
       ctx.fillStyle = '#f97316';
-      roundRect(ctx, bx - 30, by - 10, 60, 14, 6, true, false);
+      roundRect(ctx, bx - 28, by - 10, 56, 14, 6, true, false);
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 8px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('▶ DILAYANI', bx, by);
     }
 
-    // Ikon Besar Layanan
-    ctx.font = '24px Segoe UI Emoji, Apple Color Emoji, sans-serif';
+    ctx.font = '22px Segoe UI Emoji, Apple Color Emoji, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(c.service.icon, bx, by + 27);
+    ctx.fillText(c.service.icon, bx, by + 26);
 
-    // Nama Layanan
     ctx.fillStyle = '#0f172a';
-    ctx.font = '900 11px Segoe UI, sans-serif';
-    ctx.fillText(c.service.short, bx, by + 44);
+    ctx.font = '900 10px Segoe UI, sans-serif';
+    ctx.fillText(c.service.short, bx, by + 42);
 
-    // Bar Kesabaran
     const pct = Math.max(0, c.patience / c.maxPatience);
-    const barW = bw - 16;
+    const barW = bw - 14;
     ctx.fillStyle = '#e2e8f0';
-    roundRect(ctx, bx - barW / 2, by + 50, barW, 6, 3, true, false);
+    roundRect(ctx, bx - barW / 2, by + 49, barW, 6, 3, true, false);
 
     ctx.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
     if (pct > 0) {
-      roundRect(ctx, bx - barW / 2, by + 50, barW * pct, 6, 3, true, false);
+      roundRect(ctx, bx - barW / 2, by + 49, barW * pct, 6, 3, true, false);
     }
 
     ctx.restore();
@@ -1061,7 +1050,6 @@
     ctx.save();
     ctx.translate(x, y - bob);
 
-    // Lingkaran sorotan di kaki pelanggan yang dipilih
     if (isSelected && c.state === 'waiting') {
       ctx.strokeStyle = '#f97316';
       ctx.lineWidth = 3;
@@ -1162,22 +1150,25 @@
     lastTime = now;
 
     spawnTimer += dt;
-    const spawnInterval = Math.max(1.8, 4.2 - level * 0.25 - toaLevel * 0.2);
+    const spawnInterval = Math.max(1.1, 2.8 - level * 0.2 - toaLevel * 0.2);
     if (spawnTimer >= spawnInterval) {
-      spawnTimer = 0;
-      spawnCustomer();
+      if (spawnCustomer()) {
+        spawnTimer = 0;
+      } else {
+        spawnTimer = spawnInterval * 0.5;
+      }
     }
 
     let bannerNeedsRefresh = false;
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < MAX_SLOTS; i++) {
       const c = slots[i];
       if (!c) continue;
 
       if (c.state === 'walking_in') {
         const dir = c.targetX > c.x ? 1 : -1;
-        c.x += dir * 135 * dt;
-        c.walkPhase += dt * 12;
+        c.x += dir * 155 * dt;
+        c.walkPhase += dt * 13;
         if ((dir === 1 && c.x >= c.targetX) || (dir === -1 && c.x <= c.targetX)) {
           c.x = c.targetX;
           c.state = 'waiting';
@@ -1208,7 +1199,7 @@
         }
       } else if (c.state === 'leaving') {
         const dir = c.targetX > c.x ? 1 : -1;
-        c.x += dir * 170 * dt;
+        c.x += dir * 180 * dt;
         c.walkPhase += dt * 14;
         if (c.x < -60 || c.x > W + 60) {
           slots[i] = null;
