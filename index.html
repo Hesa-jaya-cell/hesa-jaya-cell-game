@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Konter HESA JAYA CELL</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --secondary: #ff8c00;
+      --accent: #00c853;
+      --danger: #ff3d00;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0b3558, #165b94);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 860px;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    /* Header Konter */
+    .header {
+      background: linear-gradient(90deg, #0f4c81, #1976d2);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px solid var(--secondary);
+      z-index: 10;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .brand span {
+      font-size: 11px;
+      background: var(--secondary);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Sub-bar Waktu & Target */
+    .sub-bar {
+      background: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #dce4ec;
+    }
+
+    .timer-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      margin: 0 12px;
+      overflow: hidden;
+    }
+
+    #timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00c853, #64dd17);
+      transition: width 0.2s linear, background 0.3s;
+    }
+
+    /* Area Pelanggan */
+    .customer-area {
+      flex: 1;
+      background: linear-gradient(180deg, #d7e6f5 0%, #f4f7fa 100%);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .banner-promo {
+      background: #fff8e1;
+      border: 1px dashed #ffb300;
+      color: #8d5b00;
+      font-size: 11px;
+      text-align: center;
+      padding: 5px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .customers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: auto 0;
+    }
+
+    .customer-slot {
+      background: rgba(255, 255, 255, 0.6);
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      position: relative;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .customer-slot.active {
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      box-shadow: 0 6px 15px rgba(15, 76, 129, 0.12);
+      cursor: pointer;
+    }
+
+    .customer-slot.selected {
+      border: 3px solid var(--secondary);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(255, 140, 0, 0.25);
+    }
+
+    .avatar {
+      font-size: 40px;
+      margin-bottom: 4px;
+      animation: bounce 2s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .cust-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .order-bubble {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .order-icon {
+      font-size: 20px;
+      display: block;
+    }
+
+    .order-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .patience-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .patience-bar {
+      height: 100%;
+      width: 100%;
+      background: #00c853;
+      transition: width 0.1s linear;
+    }
+
+    /* Meja Layanan Konter */
+    .counter-desk {
+      background: #ffffff;
+      border-top: 4px solid var(--primary);
+      padding: 12px;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -5px 20px rgba(0,0,0,0.08);
+    }
+
+    .desk-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .service-btn {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .service-btn:active {
+      transform: scale(0.94);
+      background: #e0f2fe;
+      border-color: var(--primary);
+    }
+
+    .service-btn .s-icon {
+      font-size: 24px;
+      margin-bottom: 3px;
+    }
+
+    .service-btn .s-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+      text-align: center;
+    }
+
+    /* Floating Text */
+    .float-msg {
+      position: absolute;
+      font-weight: 900;
+      font-size: 16px;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 50;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-45px) scale(1.15); }
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 53, 88, 0.92);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: white;
+      z-index: 100;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .logo-badge {
+      background: var(--secondary);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .overlay h2 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .overlay p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, #ff8c00, #ff6d00);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 109, 0, 0.4);
+      transition: transform 0.15s;
+      width: 100%;
+      max-width: 280px;
+      margin-bottom: 10px;
+    }
+
+    .btn-main:active {
+      transform: scale(0.96);
+    }
+
+    .upgrade-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 18px;
+    }
+
+    .upgrade-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .upgrade-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-upg {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-upg:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <h1>HESA JAYA CELL</h1>
+      <span id="day-badge">HARI KE-1</span>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">OMZET</div>
+        <div class="stat-val" id="money-display">Rp 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">RATING</div>
+        <div class="stat-val" id="lives-display">❤️❤️❤️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-bar Waktu & Target -->
+  <div class="sub-bar">
+    <span>⏱️ JAM BUKA</span>
+    <div class="timer-bar-wrap">
+      <div id="timer-fill"></div>
+    </div>
+    <span id="target-display">Target: Rp 50rb</span>
+  </div>
+
+  <!-- Area Antrean Pelanggan -->
+  <div class="customer-area" id="customer-area">
+    <div class="banner-promo" id="promo-ticker">
+      📢 Sedia Pulsa, Kuota, Token PLN, Transfer/Tarik Tunai, Paket & Jajanan!
+    </div>
+
+    <div class="customers-grid" id="customers-grid">
+      <!-- 3 Slot Pelanggan -->
+      <div class="customer-slot" id="slot-0" onclick="selectSlot(0)"></div>
+      <div class="customer-slot" id="slot-1" onclick="selectSlot(1)"></div>
+      <div class="customer-slot" id="slot-2" onclick="selectSlot(2)"></div>
+    </div>
+
+    <div style="text-align:center; font-size:11px; color:#64748b; font-weight:600;">
+      👆 Tap pelanggan lalu pilih layanan yang diminta di bawah!
+    </div>
+  </div>
+
+  <!-- Meja Layanan Konter -->
+  <div class="counter-desk">
+    <div class="desk-title">
+      <span>🖥️ MEJA TRANSAKSI HESA JAYA CELL</span>
+      <span id="combo-display" style="color:#ff8c00;"></span>
+    </div>
+    <div class="services-grid">
+      <button class="service-btn" onclick="serve('pulsa')">
+        <span class="s-icon">📱</span>
+        <span class="s-label">Pulsa & Kuota</span>
+      </button>
+      <button class="service-btn" onclick="serve('token')">
+        <span class="s-icon">⚡</span>
+        <span class="s-label">Token Listrik</span>
+      </button>
+      <button class="service-btn" onclick="serve('transfer')">
+        <span class="s-icon">💸</span>
+        <span class="s-label">Transfer/Tarik</span>
+      </button>
+      <button class="service-btn" onclick="serve('paket')">
+        <span class="s-icon">📦</span>
+        <span class="s-label">Kirim Paket</span>
+      </button>
+      <button class="service-btn" onclick="serve('ewallet')">
+        <span class="s-icon">💳</span>
+        <span class="s-label">Top Up Saldo</span>
+      </button>
+      <button class="service-btn" onclick="serve('snack')">
+        <span class="s-icon">🥤</span>
+        <span class="s-label">Jajan & Rokok</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="overlay" id="start-screen">
+    <div class="logo-badge">PETUALANGAN KONTER</div>
+    <h2>HESA JAYA CELL</h2>
+    <p>
+      Jadilah juragan konter paling gesit! Layani pelanggan yang datang sebelum mereka kehabisan kesabaran dan capai target omzet harian.
+    </p>
+    <button class="btn-main" onclick="startGame()">BUKA KONTER SEKARANG 🚀</button>
+  </div>
+
+  <!-- Level Up / End of Day Screen -->
+  <div class="overlay hidden" id="day-end-screen">
+    <div class="logo-badge" id="end-badge">KONTER TUTUP</div>
+    <h2 id="end-title">TARGET TERCAPAI!</h2>
+    <p id="end-desc">Omzet hari ini mantap! Gunakan omzetmu untuk upgrade fasilitas konter sebelum besok buka.</p>
+
+    <div class="upgrade-box" id="upgrade-section">
+      <div class="upgrade-item">
+        <div>
+          <strong>📶 WiFi & Mesin EDC Ngebut</strong><br>
+          <small>Bonus omzet tiap transaksi (+Rp 2.000)</small>
+        </div>
+        <button class="btn-upg" id="upg-income-btn" onclick="buyUpgrade('income')">Rp 30rb</button>
+      </div>
+      <div class="upgrade-item">
+        <div>
+          <strong>🪑 Ruang Tunggu Nyaman</strong><br>
+          <small>Pelanggan lebih sabar menunggu (+20%)</small>
+        </div>
+        <button class="btn-upg" id="upg-patience-btn" onclick="buyUpgrade('patience')">Rp 35rb</button>
+      </div>
+    </div>
+
+    <button class="btn-main" id="next-day-btn" onclick="nextDay()">LANJUT HARI BERIKUTNYA ➡️</button>
+  </div>
+</div>
+
+<script>
+  // Web Audio API Sound Effects
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type, duration, vol = 0.12) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxSuccess() {
+    playTone(587.33, 'sine', 0.12);
+    setTimeout(() => playTone(880, 'sine', 0.25), 90);
+  }
+
+  function sfxError() {
+    playTone(180, 'sawtooth', 0.25, 0.15);
+  }
+
+  function sfxNewCustomer() {
+    playTone(440, 'triangle', 0.1, 0.08);
+  }
+
+  // Data Layanan & Pelanggan
+  const SERVICES = [
+    { id: 'pulsa', name: 'Isi Pulsa / Kuota', icon: '📱', basePay: 5000 },
+    { id: 'token', name: 'Token Listrik PLN', icon: '⚡', basePay: 6000 },
+    { id: 'transfer', name: 'Transfer / Tarik Tunai', icon: '💸', basePay: 8000 },
+    { id: 'paket', name: 'Kirim Paket Ekspedisi', icon: '📦', basePay: 7000 },
+    { id: 'ewallet', name: 'Top Up E-Wallet', icon: '💳', basePay: 5000 },
+    { id: 'snack', name: 'Beli Jajan & Rokok', icon: '🥤', basePay: 4000 }
+  ];
+
+  const CUSTOMERS = [
+    { name: 'Kang Ujang', avatar: '🧔' },
+    { name: 'Teh Rina', avatar: '👩' },
+    { name: 'Mang Dede', avatar: '👨' },
+    { name: 'Bu Haji', avatar: '🧕' },
+    { name: 'Dek Budi', avatar: '👦' },
+    { name: 'Neng Sari', avatar: '👧' },
+    { name: 'Pak RT', avatar: '👴' },
+    { name: 'Mas Kurir', avatar: '🛵' }
+  ];
+
+  const PROMO_TEXTS = [
+    "📢 HESA JAYA CELL: Pulsa & Kuota Cepat Masuk, Harga Bersahabat!",
+    "⚡ Token Listrik bunyi tengah malam? Ke HESA JAYA CELL aja!",
+    "💸 Transfer & Tarik Tunai semua bank aman tanpa antre panjang!",
+    "📦 Mau kirim paket ke seluruh Indonesia? Bisa langsung di sini!"
+  ];
+
+  // Game State
+  let day = 1;
+  let money = 0;
+  let dayEarnings = 0;
+  let targetEarnings = 50000;
+  let lives = 3;
+  let combo = 0;
+  let dayDuration = 45;
+  let timeLeft = 45;
+  let isPlaying = false;
+
+  // Upgrades
+  let incomeBonus = 0;
+  let patienceMultiplier = 1.0;
+  let incomeUpgCost = 30000;
+  let patienceUpgCost = 35000;
+
+  let slots = [null, null, null];
+  let selectedSlot = null;
+  let gameLoopInterval = null;
+  let spawnTimeout = null;
+  let promoIndex = 0;
+
+  function formatRupiah(num) {
+    if (num >= 1000) {
+      return 'Rp ' + (num / 1000).toFixed(num % 1000 === 0 ? 0 : 1) + 'rb';
+    }
+    return 'Rp ' + num;
+  }
+
+  function updateHUD() {
+    document.getElementById('day-badge').textContent = `HARI KE-${day}`;
+    document.getElementById('money-display').textContent = formatRupiah(money);
+    document.getElementById('lives-display').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+    document.getElementById('target-display').textContent = `Target: ${formatRupiah(dayEarnings)}/${formatRupiah(targetEarnings)}`;
+    document.getElementById('combo-display').textContent = combo > 1 ? `🔥 Combo x${combo}` : '';
+  }
+
+  function startGame() {
+    day = 1;
+    money = 0;
+    incomeBonus = 0;
+    patienceMultiplier = 1.0;
+    incomeUpgCost = 30000;
+    patienceUpgCost = 35000;
+    document.getElementById('start-screen').classList.add('hidden');
+    startDay();
+  }
+
+  function startDay() {
+    dayEarnings = 0;
+    targetEarnings = 45000 + (day - 1) * 20000;
+    lives = 3;
+    combo = 0;
+    dayDuration = 45;
+    timeLeft = dayDuration;
+    slots = [null, null, null];
+    selectedSlot = null;
+    isPlaying = true;
+
+    document.getElementById('day-end-screen').classList.add('hidden');
+    renderSlots();
+    updateHUD();
+
+    spawnCustomer();
+    scheduleNextSpawn();
+
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = setInterval(gameTick, 100);
+  }
+
+  function scheduleNextSpawn() {
+    if (!isPlaying) return;
+    const minDelay = Math.max(1400, 3200 - day * 250);
+    const maxDelay = Math.max(2400, 4800 - day * 300);
+    const delay = Math.random() * (maxDelay - minDelay) + minDelay;
+
+    spawnTimeout = setTimeout(() => {
+      if (isPlaying) {
+        spawnCustomer();
+        scheduleNextSpawn();
+      }
+    }, delay);
+  }
+
+  function spawnCustomer() {
+    const emptyIndices = slots.map((s, i) => s === null ? i : -1).filter(i => i !== -1);
+    if (emptyIndices.length === 0) return;
+
+    const slotIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+    const serv = SERVICES[Math.floor(Math.random() * SERVICES.length)];
+    const basePatience = Math.max(7, 13 - day * 0.5) * patienceMultiplier;
+
+    slots[slotIdx] = {
+      name: cust.name,
+      avatar: cust.avatar,
+      service: serv,
+      maxPatience: basePatience,
+      patience: basePatience
+    };
+
+    if (selectedSlot === null) {
+      selectedSlot = slotIdx;
+    }
+
+    sfxNewCustomer();
+    renderSlots();
+  }
+
+  function selectSlot(idx) {
+    if (!isPlaying || !slots[idx]) return;
+    selectedSlot = idx;
+    renderSlots();
+  }
+
+  function serve(serviceId) {
+    if (!isPlaying) return;
+
+    if (selectedSlot === null || !slots[selectedSlot]) {
+      const firstActive = slots.findIndex(s => s !== null);
+      if (firstActive === -1) return;
+      selectedSlot = firstActive;
+    }
+
+    const customer = slots[selectedSlot];
+    const slotEl = document.getElementById(`slot-${selectedSlot}`);
+
+    if (customer.service.id === serviceId) {
+      combo++;
+      const tip = combo > 2 ? 2000 : 0;
+      const earned = customer.service.basePay + incomeBonus + tip;
+      money += earned;
+      dayEarnings += earned;
+
+      sfxSuccess();
+      showFloatingText(slotEl, `+${formatRupiah(earned)}`, '#00c853');
+
+      slots[selectedSlot] = null;
+      const nextIdx = slots.findIndex(s => s !== null);
+      selectedSlot = nextIdx !== -1 ? nextIdx : null;
+    } else {
+      combo = 0;
+      customer.patience -= 3;
+      sfxError();
+      showFloatingText(slotEl, 'Salah Layanan!', '#ff3d00');
+    }
+
+    renderSlots();
+    updateHUD();
+  }
+
+  function showFloatingText(targetEl, text, color) {
+    const rect = targetEl.getBoundingClientRect();
+    const containerRect = document.getElementById('game-container').getBoundingClientRect();
+    const msg = document.createElement('div');
+    msg.className = 'float-msg';
+    msg.textContent = text;
+    msg.style.color = color;
+    msg.style.left = (rect.left - containerRect.left + rect.width / 2 - 40) + 'px';
+    msg.style.top = (rect.top - containerRect.top + 20) + 'px';
+    document.getElementById('game-container').appendChild(msg);
+    setTimeout(() => msg.remove(), 900);
+  }
+
+  function gameTick() {
+    if (!isPlaying) return;
+
+    timeLeft -= 0.1;
+    const pct = Math.max(0, (timeLeft / dayDuration) * 100);
+    const timerFill = document.getElementById('timer-fill');
+    timerFill.style.width = pct + '%';
+    if (pct < 25) {
+      timerFill.style.background = '#ff3d00';
+    } else {
+      timerFill.style.background = 'linear-gradient(90deg, #00c853, #64dd17)';
+    }
+
+    let stateChanged = false;
+    for (let i = 0; i < 3; i++) {
+      if (slots[i]) {
+        slots[i].patience -= 0.1;
+        if (slots[i].patience <= 0) {
+          const slotEl = document.getElementById(`slot-${i}`);
+          showFloatingText(slotEl, 'Kelamaan! 😡', '#ff3d00');
+          sfxError();
+          slots[i] = null;
+          lives--;
+          combo = 0;
+          if (selectedSlot === i) {
+            const nextIdx = slots.findIndex(s => s !== null);
+            selectedSlot = nextIdx !== -1 ? nextIdx : null;
+          }
+          stateChanged = true;
+        }
+      }
+    }
+
+    if (stateChanged) {
+      updateHUD();
+    }
+
+    renderSlots();
+
+    if (lives <= 0) {
+      endDay(false, 'RATING KONTER ANJLOK!', 'Terlalu banyak pelanggan menunggu terlalu lama. Yuk coba atur strategi lagi!');
+    } else if (timeLeft <= 0) {
+      if (dayEarnings >= targetEarnings) {
+        endDay(true, `HARI KE-${day} SUKSES!`, `Luar biasa! Omzet hari ini tembus ${formatRupiah(dayEarnings)}.`);
+      } else {
+        endDay(false, 'TARGET BELUM TERCAPAI', `Omzet hari ini ${formatRupiah(dayEarnings)} dari target ${formatRupiah(targetEarnings)}.`);
+      }
+    }
+  }
+
+  function renderSlots() {
+    for (let i = 0; i < 3; i++) {
+      const el = document.getElementById(`slot-${i}`);
+      const c = slots[i];
+
+      if (!c) {
+        el.className = 'customer-slot';
+        el.innerHTML = `<span style="font-size:22px; opacity:0.35;">🪑</span><span style="font-size:10px; color:#94a3b8; margin-top:4px;">Kosong</span>`;
+      } else {
+        const isSel = selectedSlot === i;
+        el.className = 'customer-slot active' + (isSel ? ' selected' : '');
+        const pPct = Math.max(0, (c.patience / c.maxPatience) * 100);
+        const pColor = pPct > 50 ? '#00c853' : pPct > 25 ? '#ffab00' : '#ff3d00';
+
+        el.innerHTML = `
+          <div class="avatar">${c.avatar}</div>
+          <div class="cust-name">${c.name}</div>
+          <div class="order-bubble">
+            <span class="order-icon">${c.service.icon}</span>
+            <div class="order-text">${c.service.name}</div>
+          </div>
+          <div class="patience-wrap">
+            <div class="patience-bar" style="width:${pPct}%; background:${pColor};"></div>
+          </div>
+        `;
+      }
+    }
+  }
+
+  function endDay(isWin, title, desc) {
+    isPlaying = false;
+    clearInterval(gameLoopInterval);
+    clearTimeout(spawnTimeout);
+
+    const screen = document.getElementById('day-end-screen');
+    document.getElementById('end-title').textContent = title;
+    document.getElementById('end-desc').textContent = desc;
+
+    const upgSection = document.getElementById('upgrade-section');
+    const nextBtn = document.getElementById('next-day-btn');
+
+    if (isWin) {
+      document.getElementById('end-badge').textContent = 'KONTER TUTUP • SUKSES';
+      upgSection.style.display = 'block';
+      updateUpgradeButtons();
+      nextBtn.textContent = `BUKA HARI KE-${day + 1} ➡️`;
+      nextBtn.onclick = () => {
+        day++;
+        startDay();
+      };
+    } else {
+      document.getElementById('end-badge').textContent = 'GAME OVER';
+      upgSection.style.display = 'none';
+      nextBtn.textContent = 'ULANGI DARI HARI KE-1 🔄';
+      nextBtn.onclick = startGame;
+    }
+
+    screen.classList.remove('hidden');
+  }
+
+  function updateUpgradeButtons() {
+    const btnInc = document.getElementById('upg-income-btn');
+    const btnPat = document.getElementById('upg-patience-btn');
+
+    btnInc.textContent = formatRupiah(incomeUpgCost);
+    btnInc.disabled = money < incomeUpgCost;
+
+    btnPat.textContent = formatRupiah(patienceUpgCost);
+    btnPat.disabled = money < patienceUpgCost;
+  }
+
+  function buyUpgrade(type) {
+    if (type === 'income' && money >= incomeUpgCost) {
+      money -= incomeUpgCost;
+      incomeBonus += 2000;
+      incomeUpgCost += 25000;
+      sfxSuccess();
+    } else if (type === 'patience' && money >= patienceUpgCost) {
+      money -= patienceUpgCost;
+      patienceMultiplier += 0.2;
+      patienceUpgCost += 25000;
+      sfxSuccess();
+    }
+    updateHUD();
+    updateUpgradeButtons();
+  }
+
+  setInterval(() => {
+    promoIndex = (promoIndex + 1) % PROMO_TEXTS.length;
+    document.getElementById('promo-ticker').textContent = PROMO_TEXTS[promoIndex];
+  }, 4500);
+</script>
+</body>
+</html>
